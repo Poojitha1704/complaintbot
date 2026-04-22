@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <script>
+    const firebaseConfig = {
+    apiKey: "AIzaSyD3mDhoi-75h304OLTj_stjIaBA-4uhbXA",
+    authDomain: "traffic-complaint-bot.firebaseapp.com",
+    projectId: "traffic-complaint-bot",
+    storageBucket: "traffic-complaint-bot.firebasestorage.app",
+    messagingSenderId: "1056476153252",
+    appId: "1:1056476153252:web:067661d47d7c956fec2d31",
+    measurementId: "G-Z9B1MDHDN9"
+  };
+    firebase.initializeApp(firebaseConfig);
+  </script>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Traffic Complaint Bot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .chat-container {
+      background: white;
+      width: 420px;
+      height: 650px;
+      border-radius: 25px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: fadeInUp 1s ease;
+      position: relative;
+    }
+
+    .complaint-type {
+      display: inline-block;
+      background-color: #5567dd;
+      color: white;
+      font-size: 0.75em;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-right: 10px;
+      vertical-align: middle;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @keyframes fadeInUp {
+      0% {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .chat-header {
+      background: #5567dd;
+      color: white;
+      text-align: center;
+      padding: 25px 20px;
+      font-size: 1.75em;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      user-select: none;
+      position: relative;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 20px 25px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: #5567dd #e0e0e0;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: #e0e0e0;
+      border-radius: 10px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background-color: #5567dd;
+      border-radius: 10px;
+    }
+
+    .chat-input {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      background: #f7f9ff;
+      border-top: 1px solid #d1d9ff;
+      gap: 10px;
+    }
+
+    .chat-input input[type="text"] {
+      flex: 1;
+      padding: 12px 15px;
+      border: 2px solid #5567dd;
+      border-radius: 25px;
+      font-size: 1em;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .chat-input input[type="text"]:focus {
+      border-color: #4054b2;
+      box-shadow: 0 0 8px rgba(64, 84, 178, 0.5);
+    }
+
+    .chat-input button,
+    .chat-input label.button-icon {
+      background: #5567dd;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      transition: background 0.3s ease, transform 0.2s ease;
+      box-shadow: 0 4px 8px rgba(85, 103, 221, 0.4);
+      user-select: none;
+    }
+
+    .chat-input button:hover,
+    .chat-input label.button-icon:hover {
+      background: #4054b2;
+      transform: scale(1.1);
+    }
+
+    .chat-input button:active,
+    .chat-input label.button-icon:active {
+      transform: scale(0.95);
+    }
+
+    .chat-input input[type="file"] {
+      display: none;
+    }
+
+    .message {
+      background: #e4e6eb;
+      padding: 12px 18px;
+      border-radius: 20px;
+      align-self: flex-start;
+      max-width: 75%;
+      font-size: 1em;
+      line-height: 1.3;
+      animation: popUp 0.5s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      word-wrap: break-word;
+      user-select: text;
+    }
+
+    .message.user {
+      background: #5567dd;
+      color: white;
+      align-self: flex-end;
+      box-shadow: 0 4px 12px rgba(85, 103, 221, 0.6);
+    }
+
+    .message img {
+      max-width: 100%;
+      border-radius: 15px;
+      margin-top: 5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .message img:hover {
+      transform: scale(1.05);
+    }
+
+    @keyframes popUp {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 5px;
+      margin-bottom: 5px;
+    }
+
+    .typing-indicator span {
+      display: block;
+      width: 8px;
+      height: 8px;
+      background: #5567dd;
+      border-radius: 50%;
+      animation: blink 1.4s infinite both;
+    }
+
+    .typing-indicator span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-indicator span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes blink {
+      0%,
+      80%,
+      100% {
+        opacity: 0.3;
+      }
+      40% {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      Traffic Complaint Bot
+    </div>
+    <div class="chat-messages" id="chat">
+      <div class="message">Hi! 👋 What issue would you like to report?</div>
+    </div>
+    <div style="padding: 10px 20px; border-bottom: 1px solid #d1d9ff;">
+      <select id="complaintType" aria-label="Select complaint type" title="Select complaint type" style="width: 100%; border: 2px solid #5567dd; border-radius: 25px; padding: 10px; font-size: 1em; background: white; color: black;">
+        <option value="" disabled selected>Select Complaint Type</option>
+        <option value="pothole">Pothole</option>
+        <option value="broken signal">Broken Signal</option>
+        <option value="accident">Accident</option>
+        <option value="wrong parking">Wrong Parking</option>
+        <option value="traffic jam">Traffic Jam</option>
+      </select>
+    </div>
+    <div class="chat-input">
+      <label for="photoUpload" class="button-icon" title="Upload Photo" aria-label="Upload Photo">
+        📷
+      </label>
+      <input type="file" id="photoUpload" accept="image/*" />
+      <button id="locationBtn" class="button-icon" title="Share Location" aria-label="Share Location">
+        📍
+      </button>
+      <input type="text" id="userInput" placeholder="Type your message..." autocomplete="off" />
+      <button onclick="sendMessage()" title="Send Message" aria-label="Send Message">➤</button>
+    </div>
+  </div>
+
+    <script>
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('userInput');
+    const photoUpload = document.getElementById('photoUpload');
+    const locationBtn = document.getElementById('locationBtn');
+    const complaintTypeSelect = document.getElementById('complaintType');
+
+    function appendMessage(text, isUser = false, isImage = false, complaintType = '') {
+      const message = document.createElement('div');
+      message.className = 'message' + (isUser ? ' user' : '');
+
+      if (complaintType) {
+        const typeLabel = document.createElement('span');
+        typeLabel.className = 'complaint-type';
+        typeLabel.innerText = complaintType;
+        message.appendChild(typeLabel);
+      }
+
+      if (isImage) {
+        const img = document.createElement('img');
+        img.src = text;
+        img.alt = 'User uploaded photo';
+        message.appendChild(img);
+      } else {
+        const textNode = document.createElement('span');
+        textNode.innerText = text;
+        message.appendChild(textNode);
+      }
+      chat.appendChild(message);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function sendMessage() {
+      const message = input.value.trim();
+      const complaintType = complaintTypeSelect ? complaintTypeSelect.value : '';
+
+      if (message !== '') {
+        appendMessage(message, true, false, complaintType);
+        input.value = '';
+        if (complaintTypeSelect) {
+          complaintTypeSelect.value = '';
+        }
+        showTypingIndicator();
+        setTimeout(() => {
+          appendMessage(getBotReply(message));
+          hideTypingIndicator();
+        }, 1200);
+      }
+    }
+
+    complaintTypeSelect.addEventListener('change', () => {
+      const selectedType = complaintTypeSelect.value;
+      if (selectedType) {
+        showTypingIndicator();
+        setTimeout(() => {
+          appendMessage(getBotReply(selectedType));
+          hideTypingIndicator();
+          complaintTypeSelect.value = '';
+        }, 1200);
+      }
+    });
+
+    photoUpload.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          appendMessage(e.target.result, true, true);
+          showTypingIndicator();
+          setTimeout(() => {
+            appendMessage('Thanks for the photo! We will review the issue shortly.');
+            hideTypingIndicator();
+          }, 1500);
+        };
+        reader.readAsDataURL(file);
+      }
+      photoUpload.value = '';
+    });
+
+    locationBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+      }
+      showTypingIndicator();
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          appendMessage(`Location shared: https://maps.google.com/?q=${latitude},${longitude}`, true);
+          setTimeout(() => {
+            appendMessage('Thanks for sharing your location! We will check the traffic issue there.');
+            hideTypingIndicator();
+          }, 1500);
+        },
+        () => {
+          alert('Unable to retrieve your location.');
+          hideTypingIndicator();
+        }
+      );
+    });
+
+    function getBotReply(userInput) {
+      const responses = {
+        pothole: 'Thanks for reporting a pothole. Can you share the exact location? 📍',
+        'broken signal': 'Broken signal noted. Kindly share nearby landmarks.',
+        accident: 'Hope everyone is safe! Can you upload a photo if possible?',
+        default: 'Thank you for your complaint. Please provide more details.',
+      };
+
+      const input = userInput.toLowerCase();
+      if (input.includes('pothole')) return responses.pothole;
+      if (input.includes('signal')) return responses['broken signal'];
+      if (input.includes('accident')) return responses.accident;
+
+      return responses.default;
+    }
+
+    function showTypingIndicator() {
+      if (!document.querySelector('.typing-indicator')) {
+        const typing = document.createElement('div');
+        typing.className = 'typing-indicator';
+        typing.innerHTML = '<span></span><span></span><span></span>';
+        chat.appendChild(typing);
+        chat.scrollTop = chat.scrollHeight;
+      }
+    }
+
+    function hideTypingIndicator() {
+      const typing = document.querySelector('.typing-indicator');
+      if (typing) {
+        typing.remove();
+      }
+    }
+
+    // Allow sending message on Enter key
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+  </script>
+  <script>
+  </script>
+</body>
+</html>
